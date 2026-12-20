@@ -209,7 +209,9 @@ export const getWorkSeries = ($workPage: WorkPage): BasicSeries[] => {
   return series;
 };
 
-export const getWorkCommentCount = ($workPage: WorkPage): number => {
+export const getWorkCommentCount = (
+  $workPage: WorkPage | WorkBlurb
+): number => {
   const comments = $workPage("dd.comments").text().replaceAll(",", "").trim();
 
   return comments ? parseInt(comments) : 0;

@@ -193,12 +193,10 @@ export const downloadedWorkSchema = workSummarySchema.pick({ "id": true, "host":
     })
 });
 
-export const workBlurbSummarySchema = workSummarySchema.omit({ "category": true, "publishedAt": true, "rating": true, "tags": true, "stats": true, "locked": true, "series": true }).extend({
-    tags: workSummarySchema.shape.tags.omit({ "warnings": true }),
-    stats: workSummarySchema.shape.stats.omit({ "comments": true })
-});
+export const workBlurbSummarySchema = workSummarySchema.omit({ "publishedAt": true, "locked": true });
 
 export const onlineWorkSchema = workBlurbSummarySchema.extend({
+    publishedAt: z.string().optional(),
     content: workTextSchema.optional()
 });
 

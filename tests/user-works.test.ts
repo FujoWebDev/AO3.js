@@ -50,6 +50,7 @@ describe("User/works", () => {
 
     expect(work!.stats).toEqual({
       bookmarks: expect.driftingCount({ atLeast: 1255, atMost: 1381 }),
+      comments: expect.driftingCount({ atLeast: 1384, atMost: 1522 }),
       hits: expect.driftingCount({ atLeast: 111695, atMost: 122991 }),
       kudos: expect.driftingCount({ atLeast: 5685, atMost: 6256 }),
     });
@@ -57,13 +58,18 @@ describe("User/works", () => {
 
     expect(workWithoutStats).toMatchInlineSnapshot(`
       {
-        "adult": false,
+        "adult": true,
         "authors": [
           {
             "anonymous": false,
             "pseud": "astolat",
             "username": "astolat",
           },
+        ],
+        "category": [
+          "F/M",
+          "M/M",
+          "Multi",
         ],
         "chapters": {
           "published": 9,
@@ -76,6 +82,16 @@ describe("User/works", () => {
         "host": "archiveofourown.org",
         "id": 43703871,
         "language": "English",
+        "rating": "Explicit",
+        "series": [
+          {
+            "id": 990141,
+            "index": 18,
+            "name": "Game of Thrones works",
+            "shortUrl": "https://ao3.org/series/990141",
+            "url": "https://archiveofourown.org/series/990141",
+          },
+        ],
         "shortUrl": "https://ao3.org/works/43703871",
         "source": "website",
         "summary": "<p>The deep satisfaction of having made the right choice; of having found a clear-flowing wellspring of true honor to protect.</p>",
@@ -108,6 +124,11 @@ describe("User/works", () => {
             "Arya Stark & Robb Stark",
             "Robb Stark/Daenerys Targaryen",
           ],
+          "warnings": [
+            "Creator Chose Not To Use Archive Warnings",
+            "Graphic Depictions Of Violence",
+            "Major Character Death",
+          ],
         },
         "title": "Let The River Run",
         "updatedAt": "2022-12-25",
@@ -115,6 +136,17 @@ describe("User/works", () => {
         "words": 61498,
       }
     `);
+  });
+
+  it("should mark works as adult based on their rating", async () => {
+    const { works } = await getUserWorks({ username: "astolat" });
+    const adultRatings = ["Explicit", "Mature", "Not Rated"];
+
+    expect(works.some((work) => work.adult)).toBe(true);
+    expect(works.some((work) => !work.adult)).toBe(true);
+    for (const work of works) {
+      expect(work.adult).toBe(adultRatings.includes(work.rating));
+    }
   });
 
   it("should return the filters that were requested", async () => {

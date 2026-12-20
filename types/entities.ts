@@ -121,19 +121,7 @@ export interface UserWorks {
 
 // A work as AO3 shows it in listings like series and user works pages.
 export interface WorkBlurbSummary
-  extends Omit<
-    WorkSummary,
-    | "category"
-    | "publishedAt"
-    | "rating"
-    | "tags"
-    | "stats"
-    | "locked"
-    | "series"
-  > {
-  tags: Omit<WorkSummary["tags"], "warnings">;
-  stats: Omit<WorkSummary["stats"], "comments">;
-}
+  extends Omit<WorkSummary, "publishedAt" | "locked"> {}
 
 /** @deprecated Use `WorkBlurbSummary` instead. */
 export type SeriesWorkSummary = WorkBlurbSummary;
@@ -366,8 +354,9 @@ export interface DownloadedWork
 }
 
 // A work from AO3 itself, as its listings (like a user's works page) show it.
-// Has `content` too when its text was also fetched with getWorkContent.
+// When fetched with getWorkContent, it also includes `publishedAt` and `content`.
 export interface OnlineWork extends WorkBlurbSummary {
+  publishedAt?: string;
   content?: WorkText;
 }
 
