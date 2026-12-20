@@ -36,6 +36,31 @@ describe("Series/data", () => {
     });
   });
 
+  it("should fetch every series a listed work is part of", async () => {
+    const series = await getSeries({ seriesId: "60910" });
+    const work = series.works.find((work) => work.id === 16890957);
+
+    expect(work!.category).toBeNull();
+    expect(work!.series).toMatchInlineSnapshot(`
+      [
+        {
+          "id": 60910,
+          "index": 1,
+          "name": "Fandom Stats",
+          "shortUrl": "https://ao3.org/series/60910",
+          "url": "https://archiveofourown.org/series/60910",
+        },
+        {
+          "id": 2712430,
+          "index": 1,
+          "name": "Biggest/most active fandoms over time",
+          "shortUrl": "https://ao3.org/series/2712430",
+          "url": "https://archiveofourown.org/series/2712430",
+        },
+      ]
+    `);
+  });
+
   it("should fetch series information and check works", async () => {
     const series = await getSeries({ seriesId: "2270465" });
 
