@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { InvalidIDError } from "src/utils";
-import { getSeries } from "src/index";
+import { getFullSeries, getSeries } from "src/index";
 
 // TODO: Add more tests
 
@@ -492,4 +492,42 @@ describe("Series/pagination", () => {
     expect(series.works).toHaveLength(6);
   });
 
+});
+
+describe("Series/full series", () => {
+  it("should fetch the works of every page", async () => {
+    const series = await getFullSeries({ seriesId: 60910 });
+    const firstPage = await getSeries({ seriesId: 60910 });
+    const lastPage = await getSeries({ seriesId: 60910, page: 7 });
+
+    expect(series).toEqual({
+      ...firstPage,
+      pages: { total: 7, current: 7 },
+      works: expect.any(Array),
+    });
+    expect(series.works).toHaveLength(firstPage.workCount);
+    expect(series.works.slice(0, 20)).toEqual(firstPage.works);
+    expect(series.works.slice(-lastPage.works.length)).toEqual(lastPage.works);
+  });
+
+  it("should stop at the number of pages asked for", async () => {
+    const series = await getFullSeries({ seriesId: 60910, maxPages: 2 });
+    const firstPage = await getSeries({ seriesId: 60910 });
+    const secondPage = await getSeries({ seriesId: 60910, page: 2 });
+
+    expect(series.pages).toEqual({ total: 7, current: 2 });
+    expect(series.works).toEqual([...firstPage.works, ...secondPage.works]);
+  });
+
+  it("should return a series with a single page as is", async () => {
+    const series = await getFullSeries({ seriesId: 2270465 });
+
+    expect(series).toEqual(await getSeries({ seriesId: 2270465 }));
+  });
+
+  it("should throw InvalidIDError for invalid series ID", async () => {
+    await expect(getFullSeries({ seriesId: "invalid-id" })).rejects.toThrow(
+      InvalidIDError,
+    );
+  });
 });
