@@ -15,6 +15,7 @@ import {
 
 import type { Series } from "types/entities";
 import { loadSeriesPage } from "src/page-loaders";
+import { collectAllPages } from "src/pagination";
 import { getPagesCount } from "src/tags/search-getters";
 import { getAsShortUrl, getSeriesUrl } from "src/urls";
 
@@ -53,5 +54,30 @@ export const getSeries = async ({
       current: page ?? 1,
     },
     works: seriesWorks,
+  };
+};
+
+/**
+ * `getSeries`, but with ALL the works: automatically goes through every page
+ * and returns the series with all the works in one array.
+ * Each page is a separate request, so if you need less pages, you can pass
+ * in `maxPages` to stop early.
+ */
+export const getFullSeries = async ({
+  seriesId,
+  maxPages = null,
+}: {
+  seriesId: string | number;
+  maxPages?: number | null;
+}): Promise<Series> => {
+  const seriesPages = await collectAllPages(
+    getSeries,
+    { seriesId },
+    { maxPages },
+  );
+
+  return {
+    ...seriesPages[seriesPages.length - 1],
+    works: seriesPages.flatMap((seriesPage) => seriesPage.works),
   };
 };

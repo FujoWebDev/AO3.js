@@ -25,6 +25,7 @@ import { loadUserProfilePage, loadUserWorksPage } from "src/page-loaders";
 import { getUserWorksBlurbs, getUserWorksTotalResults } from "./works-getters";
 import { getWorkBlurb } from "src/works/blurb-getters";
 import { getPagesCount } from "src/tags/search-getters";
+import { collectAllPages } from "src/pagination";
 
 export const getUser = async ({
   username,
@@ -99,4 +100,23 @@ export const getUserWorks = async ({
     },
     works: blurbs.map(getWorkBlurb),
   };
+};
+
+/**
+ * `getUserWorks`, just ALL of them: automatically goes through every page
+ * and returns all the works in one array.
+ * Each page is a separate request, so if you need less pages, you can pass
+ * in `maxPages` to stop early.
+ */
+export const getAllUserWorks = async ({
+  maxPages = null,
+  ...userWorksOptions
+}: Omit<Parameters<typeof getUserWorks>[0], "page"> & {
+  maxPages?: number | null;
+}): Promise<UserWorks["works"]> => {
+  const worksPages = await collectAllPages(getUserWorks, userWorksOptions, {
+    maxPages,
+  });
+
+  return worksPages.flatMap((worksPage) => worksPage.works);
 };

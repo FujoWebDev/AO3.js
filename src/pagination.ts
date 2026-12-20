@@ -34,9 +34,9 @@ export async function* getAllPages<Args, Result extends PagedResult>(
 }
 
 /**
- * Like `getAllPages`, but fetches every page up front and returns them all
- * as an array. Prefer `getAllPages` when you might not need every page,
- * since each page is a separate request.
+ * Like `getAllPages`, but fetches every page up front (up to `maxPages`) and
+ * returns them all as an array. Since each page is a separate request, you
+ * should prefer `getAllPages` when you may stop before the last.
  *
  * @example
  * const pages = await collectAllPages(getSeries, { seriesId: 12345 });
@@ -46,11 +46,15 @@ export const collectAllPages = async <Args, Result extends PagedResult>(
   getter: (args: Args & { page: number }) => Promise<Result>,
   // NoInfer: take the option types from the getter, so a literal like
   // sortColumn: "kudos_count" isn't widened to string
-  args: NoInfer<Args>
+  args: NoInfer<Args>,
+  { maxPages = null }: { maxPages?: number | null } = {}
 ): Promise<Result[]> => {
   const results: Result[] = [];
   for await (const result of getAllPages(getter, args)) {
     results.push(result);
+    if (maxPages !== null && results.length >= maxPages) {
+      break;
+    }
   }
   return results;
 };

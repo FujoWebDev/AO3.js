@@ -1,4 +1,4 @@
-import { getUserWorks } from "src/index";
+import { getAllUserWorks, getUserWorks } from "src/index";
 import { ArchivePageRequestError } from "src/utils";
 import { describe, it, expect } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -416,5 +416,47 @@ describe("User/works", () => {
           "Who Can I Turn To?",
         ]
       `);
+  });
+});
+
+describe("User/all works", () => {
+  it("should stop at the number of pages asked for", async () => {
+    const works = await getAllUserWorks({ username: "astolat", maxPages: 1 });
+
+    expect(works).toHaveLength(20);
+    expect(works[0].title).toBe(
+      (await getUserWorks({ username: "astolat" })).works[0].title,
+    );
+  });
+
+  it("should fetch every page by default", async () => {
+    const works = await getAllUserWorks({ username: "chemicalcain" });
+    const firstPage = await getUserWorks({ username: "chemicalcain" });
+    const secondPage = await getUserWorks({
+      username: "chemicalcain",
+      page: 2,
+    });
+
+    expect(secondPage.works.length).toBeGreaterThan(0);
+    expect(works).toEqual([...firstPage.works, ...secondPage.works]);
+  });
+
+  it("should fetch the works of a pseud", async () => {
+    const works = await getAllUserWorks({
+      username: "astolat",
+      pseud: "the lady of shalott",
+    });
+
+    expect(works).toHaveLength(18);
+  });
+
+  it("should pass the sorting options through", async () => {
+    const works = await getAllUserWorks({
+      username: "chemicalcain",
+      sortColumn: "hits",
+      maxPages: 1,
+    });
+
+    expect(works[0].title).toBe("As Sweet As A Song, As Right As A Wrong");
   });
 });
